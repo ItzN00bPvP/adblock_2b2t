@@ -4,9 +4,9 @@ import info.n00bs.adblock_2b2t.client.command.FilterCommands;
 import info.n00bs.adblock_2b2t.client.config.FilterConfig;
 import info.n00bs.adblock_2b2t.client.filter.MessageFilter;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
 /**
  * Client initializer for the 2b2t AdBlock mod.
@@ -28,12 +28,12 @@ public class Adblock_2b2tClient implements ClientModInitializer {
         System.out.println("2b2t AdBlock mod initialized");
 
         // Schedule a task to show welcome message after client is fully loaded
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (client != null) {
             client.execute(() -> {
                 if (client.player != null) {
-                    client.player.sendMessage(Text.literal("2b2t AdBlock mod loaded. Type /adblock help for commands.")
-                            .formatted(Formatting.GREEN), false);
+                    client.player.sendSystemMessage(Component.literal("2b2t AdBlock mod loaded. Type /adblock help for commands.")
+                            .withStyle(ChatFormatting.GREEN));
                 }
             });
         }
