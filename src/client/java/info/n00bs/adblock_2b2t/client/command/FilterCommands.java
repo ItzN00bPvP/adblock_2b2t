@@ -1,18 +1,16 @@
 package info.n00bs.adblock_2b2t.client.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import info.n00bs.adblock_2b2t.client.config.FilterCategory;
 import info.n00bs.adblock_2b2t.client.config.FilterConfig;
 import info.n00bs.adblock_2b2t.client.filter.MessageFilter;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -37,62 +35,62 @@ public class FilterCommands {
      */
     private static void registerAdBlockCommand(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         dispatcher.register(
-            ClientCommandManager.literal("adblock")
-                .then(ClientCommandManager.literal("enable")
+            ClientCommands.literal("adblock")
+                .then(ClientCommands.literal("enable")
                     .executes(context -> executeEnable(context, true))
                 )
-                .then(ClientCommandManager.literal("disable")
+                .then(ClientCommands.literal("disable")
                     .executes(context -> executeEnable(context, false))
                 )
-                .then(ClientCommandManager.literal("status")
+                .then(ClientCommands.literal("status")
                     .executes(FilterCommands::executeStatus)
                 )
-                .then(ClientCommandManager.literal("refresh")
+                .then(ClientCommands.literal("refresh")
                     .executes(FilterCommands::executeRefresh)
                 )
-                .then(ClientCommandManager.literal("remote")
-                    .then(ClientCommandManager.literal("enable")
+                .then(ClientCommands.literal("remote")
+                    .then(ClientCommands.literal("enable")
                         .executes(context -> executeRemoteEnable(context, true))
                     )
-                    .then(ClientCommandManager.literal("disable")
+                    .then(ClientCommands.literal("disable")
                         .executes(context -> executeRemoteEnable(context, false))
                     )
-                    .then(ClientCommandManager.literal("url")
-                        .then(ClientCommandManager.argument("url", StringArgumentType.greedyString())
+                    .then(ClientCommands.literal("url")
+                        .then(ClientCommands.argument("url", StringArgumentType.greedyString())
                             .executes(FilterCommands::executeSetRemoteUrl)
                         )
                     )
                 )
-                .then(ClientCommandManager.literal("custom")
-                    .then(ClientCommandManager.literal("enable")
+                .then(ClientCommands.literal("custom")
+                    .then(ClientCommands.literal("enable")
                         .executes(context -> executeCustomEnable(context, true))
                     )
-                    .then(ClientCommandManager.literal("disable")
+                    .then(ClientCommands.literal("disable")
                         .executes(context -> executeCustomEnable(context, false))
                     )
                 )
-                .then(ClientCommandManager.literal("debug")
-                    .then(ClientCommandManager.literal("enable")
+                .then(ClientCommands.literal("debug")
+                    .then(ClientCommands.literal("enable")
                         .executes(context -> executeDebugEnable(context, true))
                     )
-                    .then(ClientCommandManager.literal("disable")
+                    .then(ClientCommands.literal("disable")
                         .executes(context -> executeDebugEnable(context, false))
                     )
                 )
-                .then(ClientCommandManager.literal("autorefresh")
-                    .then(ClientCommandManager.literal("enable")
+                .then(ClientCommands.literal("autorefresh")
+                    .then(ClientCommands.literal("enable")
                         .executes(context -> executeAutoRefreshEnable(context, true))
                     )
-                    .then(ClientCommandManager.literal("disable")
+                    .then(ClientCommands.literal("disable")
                         .executes(context -> executeAutoRefreshEnable(context, false))
                     )
-                    .then(ClientCommandManager.literal("delay")
-                        .then(ClientCommandManager.argument("minutes", IntegerArgumentType.integer(1))
+                    .then(ClientCommands.literal("delay")
+                        .then(ClientCommands.argument("minutes", IntegerArgumentType.integer(1))
                             .executes(FilterCommands::executeSetAutoRefreshDelay)
                         )
                     )
                 )
-                .then(ClientCommandManager.literal("help")
+                .then(ClientCommands.literal("help")
                     .executes(FilterCommands::executeHelp)
                 )
         );
@@ -109,9 +107,9 @@ public class FilterCommands {
         FilterConfig.getInstance().setEnabled(enable);
 
         if (enable) {
-            context.getSource().sendFeedback(Text.literal("AdBlock has been enabled").formatted(Formatting.GREEN));
+            context.getSource().sendFeedback(Component.literal("AdBlock has been enabled").withStyle(ChatFormatting.GREEN));
         } else {
-            context.getSource().sendFeedback(Text.literal("AdBlock has been disabled").formatted(Formatting.RED));
+            context.getSource().sendFeedback(Component.literal("AdBlock has been disabled").withStyle(ChatFormatting.RED));
         }
 
         return 1;
@@ -126,23 +124,23 @@ public class FilterCommands {
     private static int executeStatus(CommandContext<FabricClientCommandSource> context) {
         FilterConfig config = FilterConfig.getInstance();
 
-        context.getSource().sendFeedback(Text.literal("=== AdBlock Status ===").formatted(Formatting.GOLD));
-        context.getSource().sendFeedback(Text.literal("Enabled: " + config.isEnabled())
-                .formatted(config.isEnabled() ? Formatting.GREEN : Formatting.RED));
+        context.getSource().sendFeedback(Component.literal("=== AdBlock Status ===").withStyle(ChatFormatting.GOLD));
+        context.getSource().sendFeedback(Component.literal("Enabled: " + config.isEnabled())
+                .withStyle(config.isEnabled() ? ChatFormatting.GREEN : ChatFormatting.RED));
 
-        context.getSource().sendFeedback(Text.literal("Remote filters: " + config.isUseRemoteFilters())
-                .formatted(config.isUseRemoteFilters() ? Formatting.GREEN : Formatting.RED));
-        context.getSource().sendFeedback(Text.literal("Remote URL: " + config.getRemoteUrl())
-                .formatted(Formatting.AQUA));
-        context.getSource().sendFeedback(Text.literal("Auto-refresh: " + config.isAutoRefreshEnabled())
-                .formatted(config.isAutoRefreshEnabled() ? Formatting.GREEN : Formatting.RED));
-        context.getSource().sendFeedback(Text.literal("Auto-refresh delay: " + config.getAutoRefreshDelay() + " minutes")
-                .formatted(Formatting.AQUA));
+        context.getSource().sendFeedback(Component.literal("Remote filters: " + config.isUseRemoteFilters())
+                .withStyle(config.isUseRemoteFilters() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        context.getSource().sendFeedback(Component.literal("Remote URL: " + config.getRemoteUrl())
+                .withStyle(ChatFormatting.AQUA));
+        context.getSource().sendFeedback(Component.literal("Auto-refresh: " + config.isAutoRefreshEnabled())
+                .withStyle(config.isAutoRefreshEnabled() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        context.getSource().sendFeedback(Component.literal("Auto-refresh delay: " + config.getAutoRefreshDelay() + " minutes")
+                .withStyle(ChatFormatting.AQUA));
 
-        context.getSource().sendFeedback(Text.literal("Custom filters: " + config.isUseCustomFilters())
-                .formatted(config.isUseCustomFilters() ? Formatting.GREEN : Formatting.RED));
-        context.getSource().sendFeedback(Text.literal("Debug mode: " + config.isDebugMode())
-                .formatted(config.isDebugMode() ? Formatting.GREEN : Formatting.RED));
+        context.getSource().sendFeedback(Component.literal("Custom filters: " + config.isUseCustomFilters())
+                .withStyle(config.isUseCustomFilters() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        context.getSource().sendFeedback(Component.literal("Debug mode: " + config.isDebugMode())
+                .withStyle(config.isDebugMode() ? ChatFormatting.GREEN : ChatFormatting.RED));
         return 1;
     }
 
@@ -153,11 +151,11 @@ public class FilterCommands {
      * @return 1 for success
      */
     private static int executeRefresh(CommandContext<FabricClientCommandSource> context) {
-        context.getSource().sendFeedback(Text.literal("Refreshing filters...").formatted(Formatting.YELLOW));
+        context.getSource().sendFeedback(Component.literal("Refreshing filters...").withStyle(ChatFormatting.YELLOW));
 
         CompletableFuture<Void> future = MessageFilter.getInstance().refreshFilters();
         future.thenRun(() -> {
-            context.getSource().sendFeedback(Text.literal("Filters refreshed successfully").formatted(Formatting.GREEN));
+            context.getSource().sendFeedback(Component.literal("Filters refreshed successfully").withStyle(ChatFormatting.GREEN));
         });
 
         return 1;
@@ -174,10 +172,10 @@ public class FilterCommands {
         FilterConfig.getInstance().setUseRemoteFilters(enable);
 
         if (enable) {
-            context.getSource().sendFeedback(Text.literal("Remote filters have been enabled").formatted(Formatting.GREEN));
+            context.getSource().sendFeedback(Component.literal("Remote filters have been enabled").withStyle(ChatFormatting.GREEN));
             executeRefresh(context);
         } else {
-            context.getSource().sendFeedback(Text.literal("Remote filters have been disabled").formatted(Formatting.RED));
+            context.getSource().sendFeedback(Component.literal("Remote filters have been disabled").withStyle(ChatFormatting.RED));
         }
 
         return 1;
@@ -193,13 +191,13 @@ public class FilterCommands {
         String url = StringArgumentType.getString(context, "url");
         FilterConfig.getInstance().setRemoteUrl(url);
 
-        context.getSource().sendFeedback(Text.literal("Remote URL set to: " + url).formatted(Formatting.GREEN));
+        context.getSource().sendFeedback(Component.literal("Remote URL set to: " + url).withStyle(ChatFormatting.GREEN));
 
         if (FilterConfig.getInstance().isUseRemoteFilters()) {
             executeRefresh(context);
         } else {
-            context.getSource().sendFeedback(Text.literal("Note: Remote filters are currently disabled. Use /adblock remote enable to enable them.")
-                    .formatted(Formatting.YELLOW));
+            context.getSource().sendFeedback(Component.literal("Note: Remote filters are currently disabled. Use /adblock remote enable to enable them.")
+                    .withStyle(ChatFormatting.YELLOW));
         }
 
         return 1;
@@ -216,10 +214,10 @@ public class FilterCommands {
         FilterConfig.getInstance().setUseCustomFilters(enable);
 
         if (enable) {
-            context.getSource().sendFeedback(Text.literal("Custom filters have been enabled").formatted(Formatting.GREEN));
+            context.getSource().sendFeedback(Component.literal("Custom filters have been enabled").withStyle(ChatFormatting.GREEN));
             executeRefresh(context);
         } else {
-            context.getSource().sendFeedback(Text.literal("Custom filters have been disabled").formatted(Formatting.RED));
+            context.getSource().sendFeedback(Component.literal("Custom filters have been disabled").withStyle(ChatFormatting.RED));
         }
 
         return 1;
@@ -236,9 +234,9 @@ public class FilterCommands {
         FilterConfig.getInstance().setDebugMode(enable);
 
         if (enable) {
-            context.getSource().sendFeedback(Text.literal("Debug mode has been enabled. Blocked messages will be shown with hover info.").formatted(Formatting.GREEN));
+            context.getSource().sendFeedback(Component.literal("Debug mode has been enabled. Blocked messages will be shown with hover info.").withStyle(ChatFormatting.GREEN));
         } else {
-            context.getSource().sendFeedback(Text.literal("Debug mode has been disabled. Blocked messages will be silently removed.").formatted(Formatting.RED));
+            context.getSource().sendFeedback(Component.literal("Debug mode has been disabled. Blocked messages will be silently removed.").withStyle(ChatFormatting.RED));
         }
 
         return 1;
@@ -259,10 +257,10 @@ public class FilterCommands {
         MessageFilter.getInstance().startAutoRefreshIfEnabled();
 
         if (enable) {
-            context.getSource().sendFeedback(Text.literal("Auto-refresh has been enabled. Remote filters will refresh every " 
-                    + config.getAutoRefreshDelay() + " minutes.").formatted(Formatting.GREEN));
+            context.getSource().sendFeedback(Component.literal("Auto-refresh has been enabled. Remote filters will refresh every " 
+                    + config.getAutoRefreshDelay() + " minutes.").withStyle(ChatFormatting.GREEN));
         } else {
-            context.getSource().sendFeedback(Text.literal("Auto-refresh has been disabled.").formatted(Formatting.RED));
+            context.getSource().sendFeedback(Component.literal("Auto-refresh has been disabled.").withStyle(ChatFormatting.RED));
         }
 
         return 1;
@@ -282,11 +280,11 @@ public class FilterCommands {
         // Update the autorefresh scheduler if enabled
         MessageFilter.getInstance().startAutoRefreshIfEnabled();
 
-        context.getSource().sendFeedback(Text.literal("Auto-refresh delay set to " + minutes + " minutes.").formatted(Formatting.GREEN));
+        context.getSource().sendFeedback(Component.literal("Auto-refresh delay set to " + minutes + " minutes.").withStyle(ChatFormatting.GREEN));
 
         if (!config.isAutoRefreshEnabled()) {
-            context.getSource().sendFeedback(Text.literal("Note: Auto-refresh is currently disabled. Use /adblock autorefresh enable to enable it.")
-                    .formatted(Formatting.YELLOW));
+            context.getSource().sendFeedback(Component.literal("Note: Auto-refresh is currently disabled. Use /adblock autorefresh enable to enable it.")
+                    .withStyle(ChatFormatting.YELLOW));
         }
 
         return 1;
@@ -299,27 +297,27 @@ public class FilterCommands {
      * @return 1 for success
      */
     private static int executeHelp(CommandContext<FabricClientCommandSource> context) {
-        context.getSource().sendFeedback(Text.literal("=== AdBlock Commands ===").formatted(Formatting.GOLD));
-        context.getSource().sendFeedback(Text.literal("/adblock enable").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Enable the AdBlock filter").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock disable").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Disable the AdBlock filter").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock status").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Show current filter status").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock refresh").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Refresh filter lists").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock remote enable|disable").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Enable/disable remote filters").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock remote url <url>").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Set remote filter URL").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock custom enable|disable").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Enable/disable custom filters").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock debug enable|disable").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Enable/disable debug mode (shows blocked messages with hover info)").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock autorefresh enable|disable").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Enable/disable automatic refreshing of remote filters").formatted(Formatting.WHITE)));
-        context.getSource().sendFeedback(Text.literal("/adblock autorefresh delay <minutes>").formatted(Formatting.YELLOW)
-                .append(Text.literal(" - Set the delay between automatic refreshes (in minutes)").formatted(Formatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("=== AdBlock Commands ===").withStyle(ChatFormatting.GOLD));
+        context.getSource().sendFeedback(Component.literal("/adblock enable").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Enable the AdBlock filter").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock disable").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Disable the AdBlock filter").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock status").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Show current filter status").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock refresh").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Refresh filter lists").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock remote enable|disable").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Enable/disable remote filters").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock remote url <url>").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Set remote filter URL").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock custom enable|disable").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Enable/disable custom filters").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock debug enable|disable").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Enable/disable debug mode (shows blocked messages with hover info)").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock autorefresh enable|disable").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Enable/disable automatic refreshing of remote filters").withStyle(ChatFormatting.WHITE)));
+        context.getSource().sendFeedback(Component.literal("/adblock autorefresh delay <minutes>").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - Set the delay between automatic refreshes (in minutes)").withStyle(ChatFormatting.WHITE)));
 
         return 1;
     }

@@ -8,19 +8,19 @@ import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import info.n00bs.adblock_2b2t.client.config.FilterConfig;
 import info.n00bs.adblock_2b2t.client.filter.MessageFilter;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 public class ModMenuIntegration implements ModMenuApi {
 
     private final FilterConfig def = new FilterConfig();
     private final FilterConfig cur = FilterConfig.getInstance();
 
-    private Text text(String text) {
-        return Text.literal(text);
+    private Component text(String text) {
+        return Component.literal(text);
     }
 
     private OptionDescription textOptDesc(String text) {
-        return OptionDescription.of(Text.literal(text));
+        return OptionDescription.of(Component.literal(text));
     }
 
     @Override
@@ -77,7 +77,7 @@ public class ModMenuIntegration implements ModMenuApi {
                                         .controller(opt -> IntegerSliderControllerBuilder.create(opt)
                                                 .range(1, 120)
                                                 .step(1)
-                                                .formatValue((value) -> value == 1 ? text("1 minute") : Text.translatable("%s minutes", value))
+                                                .formatValue((value) -> value == 1 ? text("1 minute") : Component.translatable("%s minutes", value))
                                         )
                                         .binding(def.getAutoRefreshDelay(), cur::getAutoRefreshDelay, cur::setAutoRefreshDelay)
                                         .build()
